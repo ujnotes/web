@@ -63,3 +63,5 @@ Notion enhanced Markdown must put these fields in one rich-text value using `<br
 - Icon-only tabs and date controls must keep localized accessible names and tooltips. A custom estimate date should visibly activate its calendar control and provide a reset to the default date. When rearranging article metadata around an interactive tool, move the existing localized content rather than duplicating or rewriting it. Check toolbar grid placement at narrow widths because older first-child spans can override newer field-specific rules.
 
 - For plain range sliders, style WebKit and Firefox tracks and thumbs explicitly to remove native track borders; retain keyboard controls and the outer focus-visible indicator. Use decorative aria-hidden SVGs for workload-preset icons while preserving each button's text label.
+
+- Use one deterministic action model for worked examples and learner practice. Record the resulting array and indices after every action, and compare action sequences under the same algorithm variant. Highlight the first differing action, and give pivots, scanned values, and swap participants visible labels or distinct styling.

@@ -10,6 +10,7 @@ description: >-
 # Publish Ujnotes articles
 
 - When authoring a nested translation through Notion enhanced Markdown, put all 🌐 metadata fields in the callout's own rich text, separated with `<br>` (or actual rich-text newlines). Separate paragraphs become child blocks and are not read by NCMS's metadata parser. Verify with a `publish --status draft` review bundle before queuing. When merging TSV rows for local review, preserve unrelated lines verbatim rather than reserializing the whole table through a CSV writer.
+- Set the 🌐 callout's `Language` value to the BCP-47 code in the child title suffix (for example `Language: hi` for `हिन्दी (hi)`). Use the localized name in `Label` and `Title`; NCMS rejects a localized name such as `हिन्दी` in the `Language` field.
 
 For a **new** article, do not start here. Follow `D:\Ujnotes\AGENTS.md` **New article sequence**: Notion English, then approved translations, then local files, then approved interim/public bake, then this publish-to-web step.
 
@@ -97,7 +98,7 @@ $env:PYTHONIOENCODING = 'utf-8'
 
 - Clean `web-site` (`D:\Ujnotes\Website\site\project`) and `web-public` (`D:\Ujnotes\Website\project\build`) before publishing.
 - Filter `ID.tsv`, every `ID_<lang>.tsv`, `Translations.tsv`, and every `Url_<lang>.tsv` to the selected scope for an isolated build. Header-only localized URL tables are valid when all diagrams are inline. Include required shared script assets if script versioning is enabled; for a content-only preflight that reuses deployed scripts, invoke the native runner with `-SkipScriptVersioning`.
-- Local draft previews use `?full=true` on HTML or JSON routes. Keep the TSV `Status` column intact when the runtime includes draft rows; dropping the first cell shifts every field and makes the draft slug unreachable.
+- Local draft preview URLs are `https://ujnotes.local/{slug}?full=true` and `https://ujnotes.local/{lang}/{slug}?full=true` for translations; the same suffix works on `.json` routes. Keep the TSV `Status` column intact when the runtime includes draft rows; dropping the first cell shifts every field and makes the draft slug unreachable.
 - For the approved interim/public bake before queuing a new article, temporarily set its source ID and translation statuses to `publish` so the local renderer serves it, then restore the exact draft files. Use an isolated writable project copy with `Render.lsv`, filtered localized ID and translation tables, and only the article's needed URL rows. `Render.lsv` alone limits English pages; Tiggu still walks every published localized row and every global URL asset. Verify both languages' HTML/JSON, disclosure, and canonical cover in the isolated output before queuing the Notion row.
 
 ---

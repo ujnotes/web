@@ -50,6 +50,7 @@ $env:PYTHONIOENCODING = 'utf-8'
 
 1. **Cover & URL rules**:
    - Every row in `Config/Url.tsv` and `Url_<lang>.tsv` must return HTTP 200 on `ujnotes.local`. If any row 404s, Tiggu's `download()` sets `Halt=TRUE` and fails the bake.
+   - Keep each asset as its own physical TSV row with exactly three fields (Path, Name, Extension). A concatenated multi-asset row is parsed as malformed URLs and can halt the bake.
    - Canonical covers are requested as flat `/{slug}.jpg`, while baked Firebase may store them as `/{slug}/index.jpg`. Staging must preserve the index layout and maintain the canonical rewrite.
    - NCMS should add a JPG URL row only when the article has an explicit 🖼️ cover callout, using the flat slug path/name rather than an `index.jpg` request. Coverless pages must not create an unfetchable URL row.
    - An article may intentionally have no cover asset. `Component_cover.php` must return without output when `getComponentImage` is null; never expose a missing-cover diagnostic in rendered HTML or JSON.

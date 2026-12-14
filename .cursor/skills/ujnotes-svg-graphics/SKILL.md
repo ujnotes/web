@@ -13,6 +13,7 @@ Use editable SVG for diagrams and alphabet or process examples. Ordinary covers 
 - Preserve the real operation and its limits. Verification graphics must distinguish detecting a change from preventing one. Name the actual algorithm when its behavior matters instead of presenting a scheme-specific mechanism as universal.
 - Use muted slate outlines and primary text such as `#40516f`, rounded geometry, and restrained accent colours. Preserve user-approved visual details across revisions.
 - Keep prose in native Notion blocks; raw rendering callouts contain only markup that requires custom rendering.
+- For a visual Notion review of an inline SVG, place an HTML attachment containing the diagram immediately before the raw SVG callout. NCMS skips the preview embed and renders the SVG callout. Use the same SVG in both and compare it with the callout's native rich text after saving.
 
 ## Theme and placement
 

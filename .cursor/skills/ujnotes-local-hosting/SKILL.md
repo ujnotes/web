@@ -54,6 +54,8 @@ Ujnotes runs locally as a PHP Cutie site using the native Apache + Caddy archite
 
 Run these checks to confirm local hosting health:
 
+If a sandboxed probe cannot resolve the local hostname or connect to loopback, retry the same health check with scoped network approval before changing service configuration.
+
 1. **End-to-End HTTPS via Caddy**:
    ```bash
    curl -skI https://ujnotes.local/

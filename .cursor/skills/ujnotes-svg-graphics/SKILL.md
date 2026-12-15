@@ -24,6 +24,7 @@ Use editable SVG for diagrams and alphabet or process examples. Ordinary covers 
 
 ## Verify and export
 
+- Paint standalone SVG diagram backgrounds edge to edge to avoid light corners in dark mode. Declare the site font directly in the SVG and keep a fallback for scripts it does not cover.
 - Inspect the actual article's light and dark toggles and thumbnail view. OS-theme emulation alone does not verify the site's manually selected theme. Check labels, arrow direction, contrast, clipping, and operation order.
 - Verify deployed SVG and fallback routes after publication.
 - When rasterizing with browser canvas inside an SVG document, use `document.createElementNS('http://www.w3.org/1999/xhtml', 'canvas')`. Plain `createElement('canvas')` there can create an element without `getContext`.

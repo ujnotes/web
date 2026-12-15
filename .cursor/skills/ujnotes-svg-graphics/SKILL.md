@@ -24,7 +24,7 @@ Use editable SVG for diagrams and alphabet or process examples. Ordinary covers 
 
 ## Verify and export
 
-- For standalone diagram images with rounded corners, clip the embedding element in the containing page so the page background shows through the cutouts. Register supporting stylesheets under the site's shared `/resource/` URL prefix. Declare the site font directly in the SVG and keep a fallback for scripts it does not cover.
+- For rounded diagrams, paint the SVG canvas edge to edge and clip the embedding element in the containing page. A single clipping edge lets the page background show through the cutouts without a pale seam from the embedded canvas. Register supporting stylesheets under the site's shared `/resource/` URL prefix. Declare the site font directly in the SVG and keep a fallback for scripts it does not cover.
 - Inspect the actual article's light and dark toggles and thumbnail view. OS-theme emulation alone does not verify the site's manually selected theme. Check labels, arrow direction, contrast, clipping, and operation order.
 - Verify deployed SVG and fallback routes after publication.
 - When rasterizing with browser canvas inside an SVG document, use `document.createElementNS('http://www.w3.org/1999/xhtml', 'canvas')`. Plain `createElement('canvas')` there can create an element without `getContext`.

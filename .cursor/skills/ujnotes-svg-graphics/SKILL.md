@@ -1,6 +1,6 @@
 ---
 name: ujnotes-svg-graphics
-description: Create and verify Ujnotes inline SVG explanations and theme-aware SVG covers, including asset registration and raster fallbacks.
+description: Create and verify Ujnotes Resource SVG diagrams and theme-aware SVG covers, including asset registration and raster fallbacks.
 ---
 
 # Ujnotes SVG graphics
@@ -12,15 +12,15 @@ Use editable SVG for diagrams and alphabet or process examples. Ordinary covers 
 - Prefer recognizable objects and explicit operations over abstract decoration. Show or explain every key, control, or object named in the analogy.
 - Preserve the real operation and its limits. Verification graphics must distinguish detecting a change from preventing one. Name the actual algorithm when its behavior matters instead of presenting a scheme-specific mechanism as universal.
 - Use muted slate outlines and primary text such as `#40516f`, rounded geometry, and restrained accent colours. Preserve user-approved visual details across revisions.
-- Keep prose in native Notion blocks; raw rendering callouts contain only markup that requires custom rendering.
-- For a visual Notion review of an inline SVG, place an HTML attachment containing the diagram immediately before the raw SVG callout. NCMS skips the preview embed and renders the SVG callout. Use the same SVG in both and compare it with the callout's native rich text after saving.
+- Keep prose in native Notion blocks. Store article diagrams as standalone SVG resources in the article's directory. Use the same name under the language prefix for localized copies.
+- In Notion use a 🏞️ callout with `name|svg|alt text|true`. Use the filename stem without the extension. The last field centres the image. Check the diagram in the local article preview.
 
 ## Theme and placement
 
-1. Scope inline SVG CSS and IDs per graphic to prevent collisions. Use `html.dark-mode` for inline page theming and `svg:root` for standalone OS-theme fallback rules.
-2. SVGs loaded through `<img>` cannot read the parent page's classes. Define internal palettes with `prefers-color-scheme` and pass the selected site theme through CSS `color-scheme` on the image.
+1. Give a standalone SVG a numeric `viewBox`, a title and a description. Scope styles and IDs per diagram. Legacy inline graphics use the page's `html.dark-mode` class.
+2. Give standalone SVGs internal palettes with `prefers-color-scheme`. Standalone SVG images can inherit `color-scheme`, while embedded objects can continue to follow the OS theme. Give diagram objects their own contrasting background and check them in both site modes.
 3. SVG covers default to tile size. Add a `hero` role in `config/Image_display.tsv` for a wide explanatory cover. Image lookup prefers SVG when both SVG and JPG exist.
-4. Register SVG and required JPG fallback routes in `Config/Url.tsv`. Use canonical flat cover URLs `/{slug}.svg` and `/{slug}.jpg`; follow the publishing skill for index layouts and syncing existing JPG bytes.
+4. Register base diagram URLs in `Config/Url.tsv` and localized ones in `Url_<lang>.tsv`. Use canonical flat cover URLs `/{slug}.svg` and `/{slug}.jpg`; follow the publishing skill for index layouts and syncing existing JPG bytes.
 
 ## Verify and export
 

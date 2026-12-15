@@ -1050,57 +1050,55 @@ print("NCMS_RESULT=" + json.dumps(result, ensure_ascii=True))
             Write-Utf8Text -Path $_.FullName -Text $localizedText
         }
 
-    $stageUrlPath = Join-Path $stageProject 'Config\Url.tsv'
-    $stageUrlLines = @([System.IO.File]::ReadAllLines($stageUrlPath))
-    $stageUrlText = $stageUrlLines[0] + "`n"
-    $keptUrlKeys = @{}
-    $frontendAssets = @(Get-FrontendAssetPaths -RenderRoot $renderRoot -Variants $variants)
-    foreach ($urlLine in $stageUrlLines | Select-Object -Skip 1) {
-        $fields = @($urlLine -split "`t")
-        if ($fields.Count -lt 3) {
-            continue
+    $articleAssetPaths = @($targetSlug)
+    foreach ($variant in $variants) {
+        if ([string]$variant.language -ne 'en') {
+            $articleAssetPaths += "$($variant.language)/$targetSlug"
         }
-        $normalizedPath = $fields[0].Replace('\', '/').Trim('/')
-        $assetName = $fields[1].Trim('/')
-        $extension = $fields[2].Trim().ToLowerInvariant()
-        $rowSlug = if ($assetName -eq 'index') {
-            $normalizedPath
-        }
-        elseif ($normalizedPath) {
-            "$normalizedPath/$assetName"
-        }
-        else {
-            $assetName
-        }
-        $isCoverRow = ($extension -in @('jpg', 'jpeg')) -and ($rowSlug -eq $targetSlug)
-        $isInlineRow = $normalizedPath -eq $targetSlug
-        $isFrontendRow = $frontendAssets -contains "$rowSlug.$extension"
-        if (-not ($isCoverRow -or $isInlineRow -or $isFrontendRow)) {
-            continue
-        }
-        $rowKey = "$normalizedPath|$assetName|$extension"
-        if ($keptUrlKeys.ContainsKey($rowKey)) {
-            continue
-        }
-        $keptUrlKeys[$rowKey] = $true
-        $stageUrlText += "$($fields[0])`t$assetName`t$($fields[2])`n"
     }
-    if ($hasCover) {
-        $coverSlash = $targetSlug.LastIndexOf('/')
-        if ($coverSlash -ge 0) {
+    $frontendAssets = @(Get-FrontendAssetPaths -RenderRoot $renderRoot -Variants $variants)
+    $stageUrlFiles = Get-ChildItem -LiteralPath (Split-Path -Parent $stageIdPath) -File |
+        Where-Object { $_.Name -match '^Url(?:_.+)?\.tsv$' }
+    foreach ($stageUrlFile in $stageUrlFiles) {
+        $stageUrlLines = @([System.IO.File]::ReadAllLines($stageUrlFile.FullName))
+        if ($stageUrlLines.Count -eq 0) { continue }
+        $stageUrlText = $stageUrlLines[0] + "`n"
+        $keptUrlKeys = @{}
+        foreach ($urlLine in $stageUrlLines | Select-Object -Skip 1) {
+            $fields = @($urlLine -split "`t")
+            if ($fields.Count -lt 3) { continue }
+            $normalizedPath = $fields[0].Replace('\', '/').Trim('/')
+            $assetName = $fields[1].Trim('/')
+            $extension = $fields[2].Trim().ToLowerInvariant()
+            $rowSlug = if ($assetName -eq 'index') {
+                $normalizedPath
+            }
+            elseif ($normalizedPath) {
+                "$normalizedPath/$assetName"
+            }
+            else {
+                $assetName
+            }
+            $isCoverRow = ($extension -in @('jpg', 'jpeg')) -and ($articleAssetPaths -contains $rowSlug)
+            $isInlineRow = $articleAssetPaths -contains $normalizedPath
+            $isFrontendRow = $frontendAssets -contains "$rowSlug.$extension"
+            if (-not ($isCoverRow -or $isInlineRow -or $isFrontendRow)) { continue }
+            $rowKey = "$normalizedPath|$assetName|$extension"
+            if ($keptUrlKeys.ContainsKey($rowKey)) { continue }
+            $keptUrlKeys[$rowKey] = $true
+            $stageUrlText += "$($fields[0])`t$assetName`t$($fields[2])`n"
+        }
+        if ($hasCover -and $stageUrlFile.Name -eq 'Url.tsv') {
+            $coverSlash = $targetSlug.LastIndexOf('/')
             $stageCoverPath = $targetSlug.Substring(0, $coverSlash + 1)
             $stageCoverName = $targetSlug.Substring($coverSlash + 1)
+            $coverKey = "$($stageCoverPath.Trim('/'))|$stageCoverName|jpg"
+            if (-not $keptUrlKeys.ContainsKey($coverKey)) {
+                $stageUrlText += "$stageCoverPath`t$stageCoverName`tjpg`n"
+            }
         }
-        else {
-            $stageCoverPath = ''
-            $stageCoverName = $targetSlug
-        }
-        $coverKey = "$($stageCoverPath.Trim('/'))|$stageCoverName|jpg"
-        if (-not $keptUrlKeys.ContainsKey($coverKey)) {
-            $stageUrlText += "$stageCoverPath`t$stageCoverName`tjpg`n"
-        }
+        Write-Utf8Text -Path $stageUrlFile.FullName -Text $stageUrlText
     }
-    Write-Utf8Text -Path $stageUrlPath -Text $stageUrlText
 
     $stageTranslationsPath = Join-Path $stageProject 'Config\Translations.tsv'
     if (Test-Path -LiteralPath $stageTranslationsPath) {
@@ -1322,12 +1320,16 @@ print("NCMS_RESULT=" + json.dumps(result, ensure_ascii=True))
     if ($hasPublishedSvg -and (Test-Path -LiteralPath (Join-Path $publicTarget 'index.svg'))) {
         $gitPaths += "public/$targetSlug/index.svg"
     }
-    if (Test-Path -LiteralPath $stagePublicTarget) {
-        Get-ChildItem -LiteralPath $stagePublicTarget -File |
+    foreach ($builtVariant in $builtVariants) {
+        $variantPath = $builtVariant.PublicSlug.Replace('/', '\')
+        $stagedVariantTarget = Join-Path $stageProject "public\$variantPath"
+        $publicVariantTarget = Join-Path $publicRepo "public\$variantPath"
+        if (-not (Test-Path -LiteralPath $stagedVariantTarget)) { continue }
+        Get-ChildItem -LiteralPath $stagedVariantTarget -File |
             Where-Object { $_.Name -notmatch '^(?i)index\.(html|json|jpg|jpeg|svg)$' } |
             ForEach-Object {
-                Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $publicTarget $_.Name) -Force
-                $gitPaths += "public/$targetSlug/$($_.Name)"
+                Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $publicVariantTarget $_.Name) -Force
+                $gitPaths += "public/$($builtVariant.PublicSlug)/$($_.Name)"
             }
     }
     $gitPaths += $legacyGitPaths

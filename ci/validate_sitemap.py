@@ -4,6 +4,7 @@
 import argparse
 import csv
 import json
+import re
 import sys
 import urllib.error
 import urllib.parse
@@ -144,6 +145,18 @@ def firebase_routes(path):
     return rewrites, redirects
 
 
+def matches_redirect(path, redirects):
+    """Recognize exact and trailing Firebase glob redirects used by this site."""
+    if path in redirects:
+        return True
+    for source in redirects:
+        # Firebase captures nested segments with /** or /:name*.
+        prefix = re.fullmatch(r"(/[^*:\[\]{}]+)/(?:\*\*|:[A-Za-z_][A-Za-z_0-9]*\*)", source)
+        if prefix and path.startswith(prefix.group(1) + "/"):
+            return True
+    return False
+
+
 def validate_local(urls, base_url, public_root, firebase_path=None):
     errors = []
     rewrites, redirects = firebase_routes(firebase_path)
@@ -153,7 +166,7 @@ def validate_local(urls, base_url, public_root, firebase_path=None):
         except RuntimeError as error:
             errors.append(str(error))
             continue
-        if f"/{slug}" in redirects:
+        if matches_redirect(f"/{slug}", redirects):
             continue
         html_path, json_path = local_page_paths(public_root, slug)
         for artifact in (html_path, json_path):
@@ -224,7 +237,7 @@ def validate_live(urls, timeout, workers, base_url, redirects=()):
                 validate_live_url,
                 url,
                 timeout,
-                f"/{relative_slug(url, base_url)}" in redirects,
+                matches_redirect(f"/{relative_slug(url, base_url)}", redirects),
             )
             for url in urls
         ]

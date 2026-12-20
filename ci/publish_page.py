@@ -621,14 +621,29 @@ def add_sitemap_url(path, url):
     existing = re.compile(rf"<loc>{escaped}/?</loc>", re.IGNORECASE)
     if existing.search(content):
         content = existing.sub(f"<loc>{canonical}</loc>", content)
-        path.write_text(content, encoding="utf-8", newline="\n")
-        return
-    if "</urlset>" not in content:
-        raise RuntimeError(f"Invalid sitemap; missing </urlset>: {path}")
-    entry = f"\t<url>\n\t\t<loc>{canonical}</loc>\n\t</url>\n"
-    content = content.replace("</urlset>", entry + "</urlset>")
-    path.write_text(content, encoding="utf-8", newline="\n")
+    else:
+        if "</urlset>" not in content:
+            raise RuntimeError(f"Invalid sitemap; missing </urlset>: {path}")
+        entry = f"\t<url>\n\t\t<loc>{canonical}</loc>\n\t</url>\n"
+        content = content.replace("</urlset>", entry + "</urlset>")
 
+    # Keep the first occurrence of duplicate location-only entries. Entries
+    # with additional metadata are left for the sitemap validator to check.
+    seen = set()
+
+    def keep_first_entry(match):
+        location = match.group(1).strip()
+        if location in seen:
+            return ""
+        seen.add(location)
+        return match.group(0)
+
+    content = re.sub(
+        r"(?m)^[ \t]*<url>\s*<loc>([^<]+)</loc>\s*</url>[ \t]*(?:\n|$)",
+        keep_first_entry,
+        content,
+    )
+    path.write_text(content, encoding="utf-8", newline="\n")
 
 def article_variants(metadata):
     """Return normalized variants, including legacy single-article bundles."""

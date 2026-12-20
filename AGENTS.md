@@ -48,3 +48,12 @@ When something new is learned, persist it: update a dedicated skill under `D:\Uj
 ## Resource → URL list
 
 **Resource → URL list:** When you add a file under `root/Resource/` that must appear in production (covers, logos, static images), also add a matching row to the site’s bake URL list (`Config/Url.tsv` / `URL.tsv`, and `Url_<lang>.tsv` when language-specific). Empty Path + Name + Extension → public `/{name}.{ext}` (usual for covers like `faq.svg`). Path `resource/` → public `/resource/{name}.{ext}`. Live PHP may work from Resource alone; baked Firebase/`web-public` only gets assets Tiggu fetches from that list. Do not hand-edit `interim/`/`public/`/`web-public` for new assets—update Resource + Url list, then bake and publish.
+
+## Article editing and publication verification
+
+- Use gentle, considerate language around death, illness, and other sensitive events. Avoid blunt second-person hypotheticals such as “if you die.” Describe the circumstances or the needs of those affected.
+- Keep narrative prose distinct from calculations. Group numerical assumptions, worked examples, and comparisons into separate calculation blocks with units and readable mathematical symbols. Historical dates can stay in narrative context. NCMS currently skips native Notion equation blocks, so choose supported blocks such as multiline quotes or tables and verify the calculations in the rendered article.
+- A Notion row with status `publish` is queued for publication. Run the single-article workflow with the exact slug, validate the materialized HTML and JSON, and confirm the canonical URLs return HTTP 200. The publisher marks the row `published` only after live verification.
+- Firebase Hosting file rewrites must explicitly map each canonical JSON/JPG/SVG route to its corresponding index artifact. The dynamic destinations `/:1/index.*` do not resolve on this site and shadow exact routes; the publisher removes those invalid rules.
+- Keep single-article sitemap translation-group validation scoped to the selected slug, while retaining the live audit of sitemap URLs and honoring configured redirects. Remove identical duplicate sitemap entries without discarding conflicting metadata.
+- Verify long article titles at a 390 px viewport. If the title container causes overflow, test `#title-container { min-width: 0 }` and retain the article-specific rendering adjustment in Notion.
